@@ -1,0 +1,17 @@
+node_modules
+.expo
+dist
+web-build
+android
+ios
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+.DS_Store
+npm-debug.log
+.pglite
+.next
+expo-env.d.ts
