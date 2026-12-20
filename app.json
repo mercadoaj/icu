@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "Rallyread",
+    "slug": "rally-read",
+    "scheme": "rallyread",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#101410",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#101410"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "sports.rallyread.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Rallyread uses the camera to read your form while you play, run, or ride. Video stays on this phone.",
+        "NSPhotoLibraryUsageDescription": "Rallyread reads a video you choose so it can score that session. The clip stays on this phone."
+      }
+    },
+    "android": {
+      "package": "sports.rallyread.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#101410"
+      },
+      "permissions": ["CAMERA", "READ_MEDIA_VIDEO"]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Rallyread reads a video you choose so it can score that session. The clip stays on this phone."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
