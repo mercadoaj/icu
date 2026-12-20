@@ -14,4 +14,6 @@ npx expo run:ios
 
 `run:ios` needs Xcode on a Mac. `run:android` needs the Android SDK.
 
-The sample athlete on the session screen runs the same scoring without a camera, including in `npm run web`. `npm test` checks the geometry and the six sample athletes.
+The sample athlete on the session screen runs the same scoring without a camera, including in `npm run web`. On the web preview, **Upload from this laptop** reads a local video in the browser. The file is not sent anywhere. The live camera still needs the Android or iOS build.
+
+`npm test` checks the geometry and the six sample athletes.
