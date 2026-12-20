@@ -51,6 +51,7 @@ function Session({ sport }: { sport: SportId }) {
   const [error, setError] = useState<string | null>(null);
   const [caption, setCaption] = useState("");
   const [posting, setPosting] = useState(false);
+  const [readLabel, setReadLabel] = useState("Reading the clip…");
 
   useEffect(() => {
     handRef.current = hand;
@@ -124,17 +125,27 @@ function Session({ sport }: { sport: SportId }) {
   }
 
   async function openClip() {
-    if (Platform.OS === "web") {
-      setError("Reading a saved clip runs in the Android and iOS app.");
-      return;
-    }
     setError(null);
-    const picker = await import("expo-image-picker");
-    const picked = await picker.launchImageLibraryAsync({ mediaTypes: ["videos"] });
-    if (picked.canceled || !picked.assets[0]) return;
-    setMode("reading");
+    let uri: string | null = null;
     try {
-      const frames = await readClip(picked.assets[0].uri);
+      if (Platform.OS === "web") {
+        const picker = await import("../../src/pose/pickLocalVideo");
+        uri = await picker.pickLocalVideo();
+      } else {
+        const picker = await import("expo-image-picker");
+        const picked = await picker.launchImageLibraryAsync({ mediaTypes: ["videos"] });
+        uri = picked.canceled || !picked.assets[0] ? null : picked.assets[0].uri;
+      }
+      if (!uri) return;
+      const onLaptop = Platform.OS === "web";
+      setReadLabel(onLaptop ? "Loading the pose model…" : "Reading the clip on this phone…");
+      setMode("reading");
+      const frames = await readClip(uri, (done, total) => {
+        const pct = Math.min(100, Math.round((done / total) * 100));
+        setReadLabel(
+          onLaptop ? `Reading the clip on this laptop… ${pct}%` : `Reading the clip on this phone… ${pct}%`,
+        );
+      });
       const engine = new ReadEngine(sport, handRef.current, "file");
       for (const frame of frames) engine.push(frame.points, frame.t, false);
       const payload = engine.payload();
@@ -146,6 +157,8 @@ function Session({ sport }: { sport: SportId }) {
       const message = caught instanceof Error ? caught.message : "The clip could not be read.";
       setError(message.includes("1000") ? "That clip is too long. Trim it under two minutes." : message);
       setMode("setup");
+    } finally {
+      if (uri?.startsWith("blob:")) URL.revokeObjectURL(uri);
     }
   }
 
@@ -208,8 +221,13 @@ function Session({ sport }: { sport: SportId }) {
             <Text style={styles.primaryLabel}>Use camera</Text>
           </Pressable>
           <Pressable style={styles.secondary} onPress={() => void openClip()}>
-            <Text style={styles.secondaryLabel}>Upload a clip</Text>
+            <Text style={styles.secondaryLabel}>{Platform.OS === "web" ? "Upload from this laptop" : "Upload a clip"}</Text>
           </Pressable>
+          {Platform.OS === "web" ? (
+            <Text style={styles.hint}>
+              Pick a video from this laptop, up to two minutes. Rallyread reads it in the browser. The file stays on this machine.
+            </Text>
+          ) : null}
           <Pressable
             style={styles.secondary}
             onPress={() => {
@@ -234,7 +252,7 @@ function Session({ sport }: { sport: SportId }) {
 
       {mode === "reading" ? (
         <View style={styles.center}>
-          <Text style={styles.headline}>Reading the clip on this phone…</Text>
+          <Text style={styles.headline}>{readLabel}</Text>
         </View>
       ) : null}
 

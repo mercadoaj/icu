@@ -2,7 +2,10 @@ import { readPoseVideo } from "@yosefsabag/mediapipe-pose";
 import type { RawPoint } from "../lib/geometry";
 import { landmarksToPoints } from "./points";
 
-export async function readClip(path: string): Promise<Array<{ t: number; points: RawPoint[] }>> {
+export async function readClip(
+  path: string,
+  _onProgress?: (done: number, total: number) => void,
+): Promise<Array<{ t: number; points: RawPoint[] }>> {
   const frames = await readPoseVideo({
     path,
     sampleFrameRate: 8,
